@@ -123,71 +123,6 @@ Context API is used for **UI-level state** that cuts across many components but 
 
 ---
 
-## ☁️ Deployment Steps (Azure Static Web Apps)
-
-### Option 1: Azure Static Web Apps (Recommended)
-
-```bash
-# 1. Build the project
-npm run build
-
-# 2. Install Azure Static Web Apps CLI
-npm install -g @azure/static-web-apps-cli
-
-# 3. Deploy
-swa deploy ./dist --app-name <your-app-name> --env production
-```
-
-Or deploy via GitHub Actions:
-- Push code to GitHub
-- In Azure Portal → Create a resource → Static Web App
-- Connect to your GitHub repository
-- Set build details: App location = `/`, Output location = `dist`
-
-### Option 2: Azure Storage Static Website
-
-```bash
-# 1. Build
-npm run build
-
-# 2. In Azure Portal:
-# - Create a Storage Account
-# - Enable "Static website" under Data management
-# - Set index document = index.html, error document = index.html
-# - Upload /dist contents to $web container
-
-# 3. Get the public URL from the "Primary endpoint"
-```
-
-### Option 3: Azure App Service (Docker)
-
-```dockerfile
-# Dockerfile
-FROM node:18-alpine AS builder
-WORKDIR /app
-COPY . .
-RUN npm install && npm run build
-
-FROM nginx:alpine
-COPY --from=builder /app/dist /usr/share/nginx/html
-EXPOSE 80
-```
-
-```bash
-docker build -t blog-app .
-docker tag blog-app <registry>.azurecr.io/blog-app
-docker push <registry>.azurecr.io/blog-app
-# Then deploy via Azure App Service → Docker Container
-```
-
----
-
-## 🌐 Public URL
-
-> _Add your deployed URL here after deployment_  
-> Example: `https://blog-app.azurestaticapps.net`
-
----
 
 ## 📌 Assumptions
 
@@ -197,17 +132,3 @@ docker push <registry>.azurecr.io/blog-app
 4. **Author defaults to "You"** for newly created posts; seed data has predefined authors.
 5. **Images per post** are not included in scope, matching the provided wireframes.
 6. **Single-page application** — uses React Router with `BrowserRouter`. For Azure Static Web Apps, a `staticwebapp.config.json` with route rewrites is recommended for SPA fallback.
-
-### staticwebapp.config.json (for Azure SPA routing)
-
-```json
-{
-  "routes": [
-    {
-      "route": "/*",
-      "serve": "/index.html",
-      "statusCode": 200
-    }
-  ]
-}
-```
